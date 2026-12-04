@@ -4,21 +4,32 @@ import io
 import re
 from datetime import date, datetime, timedelta
 from functools import lru_cache
+from threading import Lock
 from zoneinfo import ZoneInfo
 
 from .common import ET, MONTH, SourceError, clean, instant, iso, month_number, previous_month, request
 
 FRED = "https://fred.stlouisfed.org"
-SERIES = FRED + "/graph/fredgraph.csv?id=PAYEMS,CPIAUCSL,CPIAUCNS"
+SERIES = FRED + "/graph/fredgraph.csv?id=PAYEMS%2CCPIAUCSL%2CCPIAUCNS"
 RELEASE_IDS = {"nfp": 50, "cpi": 10}
 CENTRAL = ZoneInfo("America/Chicago")
 COLUMNS = {"PAYEMS", "CPIAUCSL", "CPIAUCNS"}
+SERIES_LOCK = Lock()
+
+
+def read_fred(url):
+    return request(url, timeout=30)
 
 
 @lru_cache(maxsize=4)
-def series_for_minute(minute):
-    markup, _ = request(SERIES)
+def cached_series(minute):
+    markup, _ = read_fred(SERIES)
     return series_rows(markup)
+
+
+def series_for_minute(minute):
+    with SERIES_LOCK:
+        return cached_series(minute)
 
 
 def series_rows(markup):
@@ -122,7 +133,7 @@ def release_instants(markup, kind):
     return dates
 
 
-def calendar(kind, now, previous, read=request):
+def calendar(kind, now, previous, read=read_fred):
     today = now.astimezone(ET).date()
     year = today.year
     dates = set()

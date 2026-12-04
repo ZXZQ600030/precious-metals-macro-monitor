@@ -190,7 +190,7 @@ def resolve_events(records, old, now):
         record.update(value=None, scheduled_at=None)
 
 
-def collect(path, now=None, loader=fetch):
+def collect(path, now=None, loader=fetch, recheck_timeouts=False):
     clock = (lambda: datetime.now(UTC)) if now is None else None
     now = clock() if clock else now
     snapshot = read_snapshot(path)
@@ -205,6 +205,11 @@ def collect(path, now=None, loader=fetch):
                 record["retry_at"] = None
                 record["checked_at"] = None
                 record["macro_mode"] = "fred"
+    if recheck_timeouts:
+        for record in records.values():
+            if (record.get("error") or "").startswith("TimeoutError"):
+                record["retry_at"] = None
+                record["checked_at"] = None
     if loader is fetch:
         baseline = dict(records)
         def loader(key, when, last):
@@ -233,10 +238,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, default=Path(os.environ.get("MONITOR_SNAPSHOT", DEFAULT)))
     parser.add_argument("--watch", action="store_true", help="在本机持续按节流规则检查")
+    parser.add_argument("--recheck-timeouts", action="store_true", help="立即重试一次传输超时，仍遵守源站限流")
     args = parser.parse_args()
+    recheck_timeouts = args.recheck_timeouts
     while True:
         started = time.monotonic()
-        result = collect(args.snapshot)
+        result = collect(args.snapshot, recheck_timeouts=recheck_timeouts)
+        recheck_timeouts = False
         records = result["indicators"]
         print(f"{result['generated_at']} · {len(records)} 个指标 · "
               f"{sum(r['status'] == 'error' for r in records.values())} 个源异常", flush=True)

@@ -37,7 +37,7 @@ class SameHostRedirect(HTTPRedirectHandler):
 OPENER = build_opener(SameHostRedirect())
 
 
-def request(url, headers=None):
+def request(url, headers=None, timeout=12):
     if urlsplit(url).scheme != "https":
         raise SourceError("仅支持 HTTPS 数据源")
     req = Request(url, headers={
@@ -45,7 +45,7 @@ def request(url, headers=None):
         **(headers or {}),
     })
     try:
-        with OPENER.open(req, timeout=12) as reply:
+        with OPENER.open(req, timeout=timeout) as reply:
             data = reply.read(3_000_001)
             if len(data) > 3_000_000:
                 raise SourceError("响应超出 3 MB")
