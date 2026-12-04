@@ -61,9 +61,15 @@ jobs:
         run: |
           python3 - <<'PY'
           import os
-          from monitor.collector import DEFAULT, read_snapshot
+          from datetime import datetime
+          from monitor.collector import DEFAULT, read_snapshot, write_snapshot
+          from monitor.common import UTC, iso
 
           snapshot = read_snapshot(DEFAULT)
+          snapshot["automation_finished_at"] = iso(datetime.now(UTC))
+          snapshot["automation_trigger"] = os.environ["GITHUB_EVENT_NAME"]
+          snapshot["automation_run_id"] = os.environ["GITHUB_RUN_ID"]
+          write_snapshot(DEFAULT, snapshot)
           records = snapshot["indicators"]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
               report.write(f"Snapshot (UTC): `{snapshot['generated_at']}`\n\n")

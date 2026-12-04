@@ -198,7 +198,9 @@ const refresh = document.getElementById("refresh");
 function syncStatus() {
   const terminal = document.getElementById("terminal-status");
   const records = Object.values(snapshot?.indicators ?? {});
-  const expired = snapshot && Date.now() - Date.parse(snapshot.generated_at) > 40 * 60_000;
+  const lastRun = snapshot?.automation_finished_at ?? snapshot?.generated_at;
+  const allowedMinutes = snapshot?.automation_finished_at ? 40 : 70;
+  const expired = snapshot && Date.now() - Date.parse(lastRun) > allowedMinutes * 60_000;
   const sourceErrors = records.filter(record => record.status === "error").length;
   const state = fetchError || expired ? "error" : sourceErrors ? "warning" : snapshot ? "ok" : "loading";
   const label = fetchError ? (snapshot ? "读取异常 · 已缓存" : "快照不可用")
@@ -209,7 +211,7 @@ function syncStatus() {
 
 function viewState(now = Date.now()) {
   const records = snapshot?.indicators ?? {};
-  return [snapshot?.generated_at, ...["nfp_next", "cpi_next", "fomc"].map(id =>
+  return [snapshot?.generated_at, snapshot?.automation_finished_at, ...["nfp_next", "cpi_next", "fomc"].map(id =>
     Date.parse(records[id]?.scheduled_at) <= now
   ), ...["xau", "xag"].map(id => now - Date.parse(records[id]?.source_updated_at) > 35 * 60_000)].join("|");
 }
@@ -221,7 +223,8 @@ function render() {
   for (const [section, ids] of Object.entries(SECTIONS)) {
     document.getElementById(`${section}-cards`).innerHTML = ids.map(id => card(id, snapshot?.indicators[id] ?? {})).join("");
   }
-  document.getElementById("snapshot-time").textContent = `系统快照 · ${stamp(snapshot?.generated_at)}`;
+  const systemLabel = snapshot?.automation_finished_at ? "系统运行" : "系统快照";
+  document.getElementById("snapshot-time").textContent = `${systemLabel} · ${stamp(snapshot?.automation_finished_at ?? snapshot?.generated_at)}`;
 }
 
 function tick() {

@@ -35,7 +35,7 @@ git remote add origin https://github.com/OWNER/REPOSITORY.git
 git push -u origin main
 ```
 
-工作流日志列出各指标的核验时间和来源时间。Pages 尚未启用时仍会采集并生成短期构建产物。工作流只在公开仓库的 `main` 运行。默认每 10 分钟触发，工作日美东常见发布窗口加密，源站另有独立节流与退避。发布站点的上一份快照供下次采集恢复。默认分支每个 UTC 日最多保存一份恢复快照。GitHub 自动令牌仅在 Actions 内使用，数据源无需密钥。GitHub 时钟调度可能延迟或跳过，公开仓库 60 天无活动时可能禁用定时任务。项目使用的 Actions 运行器、存储设计和 Pages 域名可在 GitHub Free 下运行，站点无需域名购买、付费数据库、付费 API、信用卡或试用套餐。 [Actions 计费](https://docs.github.com/en/actions/concepts/billing-and-usage) · [GitHub 定时机制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Pages 限额](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+工作流日志列出各指标的核验时间和来源时间。公开快照的 automation_finished_at 和 automation_trigger 记录实际 GitHub 运行状态，不替代指标源更新时间。Pages 尚未启用时仍会采集并生成短期构建产物。工作流只在公开仓库的 `main` 运行。默认每 10 分钟触发，工作日美东常见发布窗口加密，源站另有独立节流与退避。发布站点的上一份快照供下次采集恢复。默认分支每个 UTC 日最多保存一份恢复快照。GitHub 自动令牌仅在 Actions 内使用，数据源无需密钥。GitHub 时钟调度可能延迟或跳过，公开仓库 60 天无活动时可能禁用定时任务。项目使用的 Actions 运行器、存储设计和 Pages 域名可在 GitHub Free 下运行，站点无需域名购买、付费数据库、付费 API、信用卡或试用套餐。 [Actions 计费](https://docs.github.com/en/actions/concepts/billing-and-usage) · [GitHub 定时机制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Pages 限额](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 ## 指标来源及限制
 
