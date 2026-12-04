@@ -5,6 +5,11 @@ on:
     - cron: '3,13,23,33,43,53 * * * *'
     - cron: '38,48 12,13,18,19 * * 1-5'
   workflow_dispatch:
+    inputs:
+      validate_providers:
+        description: Check published API availability from the GitHub runner
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths-ignore:
@@ -53,6 +58,39 @@ jobs:
               write_snapshot(DEFAULT, incoming)
           PY
           fi
+      - name: Check independent provider connectivity
+        if: github.event_name == 'workflow_dispatch' && inputs.validate_providers
+        run: |
+          python3 - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+
+          probes = {
+              "BLS Public Data API": Request("https://api.bls.gov/publicAPI/v1/timeseries/data/",
+                  data=b'{"seriesid":["CES0000000001","CUSR0000SA0","CUUR0000SA0"]}',
+                  headers={"Content-Type": "application/json"}),
+              "BLS calendar subscription": "https://www.bls.gov/schedule/news_release/bls.ics",
+              "FRED market data CSV": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PAYEMS%2CCPIAUCSL%2CCPIAUCNS",
+              "FRED release calendar": "https://fred.stlouisfed.org/releases/calendar?rid=50&y=2026&view=year",
+          }
+
+          def probe(entry):
+              label, request = entry
+              try:
+                  with urlopen(request, timeout=30) as response:
+                      sample = response.read(100)
+                      info = f"{response.status} · {response.headers.get_content_type()} · {bool(sample)}"
+              except HTTPError as error:
+                  info = f"HTTP {error.code}"
+              except OSError as error:
+                  info = f"{type(error).__name__} · {error}"
+              return f"{label}: {info}"
+
+          with ThreadPoolExecutor(max_workers=4) as pool:
+              for result in pool.map(probe, probes.items()):
+                  print(result)
+          PY
       - name: Collect sources and run tests
         run: |
           python3 -m unittest discover -s tests
