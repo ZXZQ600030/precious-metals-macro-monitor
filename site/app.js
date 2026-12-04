@@ -155,7 +155,8 @@ function upcomingMacro(record) {
     details: `<p>${record.period ? period(record.period) : "参考月待核验"} · 北京 ${stamp(when).slice(-5)}</p>`
       + `<p>美东 ${stamp(when, EASTERN)}</p>`
       + `<p>${waiting ? '<strong class="waiting">等待数据公布或更新</strong>' : "距离公布 " + countdown(when)}</p>`,
-    timing: footnote("最近核验", record.fetched_at),
+    timing: record.cached_bls_date ? footnote("BLS 缓存核验", record.bls_calendar_fetched_at)
+      : footnote("最近核验", record.fetched_at),
   };
 }
 
@@ -184,7 +185,8 @@ function card(id, record) {
     </header>
     ${content.main}<div class="detail">${content.details}</div>
     <footer class="card-foot" title="${esc(notes)}"><span>${esc(content.timing)}</span>
-      ${sourceLink(record.source_url || fallbackUrl, record.source_name || fallbackName)}
+      ${record.cached_bls_date ? sourceLink(fallbackUrl, "BLS · 已核验日历")
+        : sourceLink(record.source_url || fallbackUrl, record.source_name || fallbackName)}
     </footer>
   </article>`;
 }

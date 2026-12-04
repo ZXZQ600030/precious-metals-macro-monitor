@@ -126,6 +126,9 @@ def update(key, previous, now, loader, clock=None):
     try:
         fields = loader(key, now, previous)
         completed = clock() if clock else now
+        period = fields.get("period")
+        if key in ("nfp", "cpi") and period and previous.get("period") and period < previous["period"]:
+            raise SourceError("宏观数据所属月回退")
         published = instant(fields.get("published_at"))
         old_publication = instant(previous.get("published_at"))
         if published and (published > completed or (old_publication and published < old_publication)):
@@ -170,6 +173,7 @@ def resolve_events(records, old, now):
         record["period"] = record["value"] = candidates[0].get("period") if candidates else None
         record["scheduled_at"] = candidates[0]["scheduled_at"] if candidates else None
         record["waiting"] = bool(candidates and instant(record["scheduled_at"]) <= now)
+        record["cached_bls_date"] = bool(candidates and candidates[0].get("cached_bls_date"))
     record = records["fomc"]
     events = record.get("events", [])
     recent = [event["scheduled_at"] for event in events if instant(event["scheduled_at"]) <= now]
@@ -196,9 +200,11 @@ def collect(path, now=None, loader=fetch):
         records[key] = {**empty(key), **metals.domestic(symbol)}
     if loader is fetch and os.environ.get("MONITOR_MACRO_SOURCE") == "fred":
         for key in ("nfp", "nfp_next", "cpi", "cpi_next"):
-            if not records[key].get("source_url", "").startswith(macro_fred.FRED):
-                records[key]["retry_at"] = None
-                records[key]["checked_at"] = None
+            record = records[key]
+            if not record.get("source_url", "").startswith(macro_fred.FRED) and record.get("macro_mode") != "fred":
+                record["retry_at"] = None
+                record["checked_at"] = None
+                record["macro_mode"] = "fred"
     if loader is fetch:
         baseline = dict(records)
         def loader(key, when, last):

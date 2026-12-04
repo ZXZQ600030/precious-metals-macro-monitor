@@ -83,6 +83,10 @@ def inflation(rows, now, previous, calendar):
     period = observed_period(rows, "CPIAUCSL", now)
     prior = previous_month(period)
     yoy = ratio(rows, "CPIAUCNS", period, last_year(period))
+    note = None
+    if yoy is None:
+        note = ("BLS 未公布本期整体 CPI 同比" if "CPIAUCNS" in rows[period]
+                else "FRED 尚无本期未季调整体 CPI 指数")
     return {"value": yoy, "period": period, "prior_period": prior, "unit": "%",
             "mom": ratio(rows, "CPIAUCSL", period, prior),
             "prior": ratio(rows, "CPIAUCNS", prior, last_year(prior)),
@@ -91,7 +95,7 @@ def inflation(rows, now, previous, calendar):
             "source_name": "FRED · BLS 整体 CPI", "source_url": FRED + "/series/CPIAUCNS",
             "detail_url": FRED + "/series/CPIAUCSL",
             "status": "partial" if yoy is None else "official",
-            "note": "BLS 未公布本期整体 CPI 同比" if yoy is None else None}
+            "note": note}
 
 
 def calendar_url(kind, year):
@@ -138,5 +142,9 @@ def calendar(kind, now, previous, read=request):
             events.append({"period": period, "scheduled_at": when, "cached_bls_date": True})
     if not events:
         raise SourceError("FRED 当前没有可核验的公布日历")
+    last_bls_check = previous.get("bls_calendar_fetched_at")
+    if "bls_periods" not in previous:
+        last_bls_check = previous.get("fetched_at")
     return {"events": sorted(events, key=lambda event: event["scheduled_at"]), "bls_periods": recent_bls,
+            "bls_calendar_fetched_at": last_bls_check,
             "source_name": "FRED · BLS 公布日历", "source_url": calendar_url(kind, year)}
