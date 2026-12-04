@@ -152,7 +152,7 @@ function upcomingMacro(record) {
   const waiting = when && Date.parse(when) <= Date.now();
   return {
     main: metric(when ? stamp(when).slice(0, 10) : "—", "", "date"),
-    details: `<p>${period(record.period)} · 北京 ${stamp(when).slice(-5)}</p>`
+    details: `<p>${record.period ? period(record.period) : "参考月待核验"} · 北京 ${stamp(when).slice(-5)}</p>`
       + `<p>美东 ${stamp(when, EASTERN)}</p>`
       + `<p>${waiting ? '<strong class="waiting">等待数据公布或更新</strong>' : "距离公布 " + countdown(when)}</p>`,
     timing: footnote("最近核验", record.fetched_at),

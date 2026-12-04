@@ -3,7 +3,7 @@ import unittest
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from monitor import bls, collector, fed, metals
+from monitor import bls, collector, fed, macro_fred, metals
 from monitor.common import SourceError, et_time, instant, iso
 
 
@@ -111,6 +111,37 @@ class SourceTests(unittest.TestCase):
             lambda _: {"currency": "USD", "symbol": "XAU", "price": 3620, "updatedAt": "2026-12-04T09:11:00Z"})
         self.assertNotIn("previous_close", fallback)
         self.assertIsNone(fallback["change"])
+
+
+    def test_fred_macro_release_preserves_cpi_missing_and_prior_revision(self):
+        rows = macro_fred.series_rows("""observation_date,PAYEMS,CPIAUCSL,CPIAUCNS
+2025-09-01,1,324.245,324.800
+2025-10-01,1,,
+2026-08-01,159068,334.131,334.980
+2026-09-01,159128,336.298,336.940
+2026-10-01,159293,337.476,337.511
+""")
+        now = clock("2026-12-04T08:00:00+00:00")
+        cpi = macro_fred.inflation(rows, now, {}, {})
+        self.assertEqual((cpi["value"], cpi["mom"], cpi["prior"]), (None, 0.4, 3.7))
+        previous = {"period": "2026-10", "prior": 6, "prior_revised": True,
+                    "published_at": "2026-11-06T13:30:00Z"}
+        nfp = macro_fred.payroll(rows, now, previous, {})
+        self.assertEqual((nfp["value"], nfp["prior"], nfp["prior_revised"]), (16.5, 6.0, True))
+        self.assertEqual(nfp["published_at"], previous["published_at"])
+
+    def test_fred_calendar_converts_central_and_preserves_known_reference_month(self):
+        markup = """All times are US Central Time.
+        <tr><td><span>Friday December 04, 2026</span></td></tr>
+        <tr><td>7:30 am</td><td><a href="/release?rid=50">Employment Situation</a></td></tr>"""
+        now = clock("2026-12-04T08:00:00+00:00")
+        blank = "All times are US Central Time. No release dates are available for the selected options."
+        previous = {"events": [{"period": "2026-11", "scheduled_at": "2026-12-04T13:30:00Z"},
+                               {"period": "2026-12", "scheduled_at": "2027-01-08T13:30:00Z"}]}
+        result = macro_fred.calendar("nfp", now, previous,
+            lambda url: (markup if "y=2026" in url else blank, {}))
+        self.assertEqual(result["events"][0], previous["events"][0])
+        self.assertTrue(result["events"][1]["cached_bls_date"])
 
 
 

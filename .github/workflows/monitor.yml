@@ -56,7 +56,7 @@ jobs:
       - name: Collect sources and run tests
         run: |
           python3 -m unittest discover -s tests
-          python3 -m monitor.collector
+          MONITOR_MACRO_SOURCE=fred python3 -m monitor.collector
       - name: Record collection result
         run: |
           python3 - <<'PY'

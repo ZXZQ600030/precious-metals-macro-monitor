@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from threading import Event
 
-from . import bls, fed, metals
+from . import bls, fed, macro_fred, metals
 from .common import SourceError, UTC, instant, iso
 
 DEFAULT = Path(__file__).resolve().parents[1] / "site" / "data" / "snapshot.json"
@@ -88,7 +88,7 @@ def due(record, now, minutes):
     )
 
 
-def fetch(key, now, record):
+def fetch(key, now, record, records=None):
     if key in ("xau", "xag"):
         symbol = key.upper()
         try:
@@ -109,6 +109,12 @@ def fetch(key, now, record):
         return fed.policy(now, record)
     if key == "fomc":
         return {"events": fed.meetings(now)}
+    if os.environ.get("MONITOR_MACRO_SOURCE") == "fred":
+        if key in ("nfp", "cpi"):
+            rows = macro_fred.series_for_minute(int(now.timestamp()) // 60)
+            adapter = macro_fred.payroll if key == "nfp" else macro_fred.inflation
+            return adapter(rows, now, record, (records or {}).get(f"{key}_next", {}))
+        return macro_fred.calendar(key.removesuffix("_next"), now, record)
     if key == "nfp":
         return bls.payroll(now, record)
     if key == "cpi":
@@ -143,13 +149,25 @@ def resolve_events(records, old, now):
         record = records[next_id]
         published_period = records[key].get("period") or ""
         events = record.get("events", [])
-        candidates = [event for event in events if event["period"] > published_period]
         prior = old.get(next_id, {})
+        past_unknown = prior.get("unknown_event_consumed")
+        if published_period > (old.get(key, {}).get("period") or ""):
+            unknown_dates = [event["scheduled_at"] for event in events if not event.get("period")
+                             and instant(event["scheduled_at"]) <= now]
+            if unknown_dates:
+                past_unknown = max([past_unknown or "", *unknown_dates])
+        if past_unknown:
+            record["unknown_event_consumed"] = past_unknown
+        candidates = [event for event in events if (event.get("period") or "") > published_period
+                      or (not event.get("period")
+                          and event["scheduled_at"] > (past_unknown or records[key].get("published_at") or "")
+                          and (instant(event["scheduled_at"]) > now or event["scheduled_at"] == prior.get("scheduled_at")))]
         if (prior.get("period") and prior["period"] > published_period and prior.get("scheduled_at")
                 and instant(prior["scheduled_at"]) <= now
                 and all(e["period"] != prior["period"] for e in events)):
             candidates.insert(0, {k: prior[k] for k in ("period", "scheduled_at")})
-        record["period"] = record["value"] = candidates[0]["period"] if candidates else None
+        candidates.sort(key=lambda event: event["scheduled_at"])
+        record["period"] = record["value"] = candidates[0].get("period") if candidates else None
         record["scheduled_at"] = candidates[0]["scheduled_at"] if candidates else None
         record["waiting"] = bool(candidates and instant(record["scheduled_at"]) <= now)
     record = records["fomc"]
@@ -176,6 +194,15 @@ def collect(path, now=None, loader=fetch):
     records = {key: {**empty(key), **old.get(key, {})} for key in SOURCES}
     for key, symbol in (("au9999", "Au99.99"), ("ag9999", "Ag99.99")):
         records[key] = {**empty(key), **metals.domestic(symbol)}
+    if loader is fetch and os.environ.get("MONITOR_MACRO_SOURCE") == "fred":
+        for key in ("nfp", "nfp_next", "cpi", "cpi_next"):
+            if not records[key].get("source_url", "").startswith(macro_fred.FRED):
+                records[key]["retry_at"] = None
+                records[key]["checked_at"] = None
+    if loader is fetch:
+        baseline = dict(records)
+        def loader(key, when, last):
+            return fetch(key, when, last, baseline)
     parked = set()
     if metals.weekend_closed(now):
         for key in ("xau", "xag"):
