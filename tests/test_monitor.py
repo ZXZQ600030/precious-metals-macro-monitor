@@ -77,6 +77,42 @@ class SourceTests(unittest.TestCase):
         self.assertTrue(metals.weekend_closed(clock("2026-12-06T22:59:00+00:00")))
         self.assertFalse(metals.weekend_closed(clock("2026-12-06T23:00:00+00:00")))
 
+    def test_standard_spot_compares_same_series_and_skips_weekend(self):
+        now = clock("2026-12-07T10:10:00+00:00")
+        responses = {
+            "daily": [{"t": "2026-12-04T00:00:00Z", "price": 30},
+                      {"t": "2026-12-05T00:00:00Z", "price": 30},
+                      {"t": "2026-12-06T00:00:00Z", "price": 29},
+                      {"t": "2026-12-07T00:00:00Z", "price": 32}],
+            "tick": [{"t": "2026-12-07T10:00:00Z", "price": 31.5},
+                     {"t": "2026-12-07T10:15:00Z", "price": 35}],
+        }
+        calls = []
+
+        def get(url):
+            grain = "daily" if url.endswith("1y") else "tick"
+            calls.append(grain)
+            return {"source": "Standard Bullion", "metal": "XAG", "unit": "USD per troy ounce",
+                    "grain": grain, "points": responses[grain]}
+
+        quote = metals.standard_spot("XAG", now, {}, get)
+        self.assertEqual(quote["source_updated_at"], "2026-12-07T10:00:00Z")
+        self.assertEqual((quote["close_date"], quote["previous_close"]), ("2026-12-04", 30))
+        self.assertEqual((quote["value"], quote["change"], quote["change_pct"]), (31.5, 1.5, 5))
+        self.assertEqual(calls, ["tick", "daily"])
+        calls.clear()
+        self.assertEqual(metals.standard_spot("XAG", now, quote, get), quote)
+        self.assertEqual(calls, ["tick"])
+
+    def test_gold_fallback_has_no_cross_provider_change(self):
+        now = clock("2026-12-04T09:12:00+00:00")
+        fallback = metals.international("XAU", now,
+            {"source_name": metals.STANDARD_LABEL, "previous_close": 3600, "change": -3},
+            lambda _: {"currency": "USD", "symbol": "XAU", "price": 3620, "updatedAt": "2026-12-04T09:11:00Z"})
+        self.assertNotIn("previous_close", fallback)
+        self.assertIsNone(fallback["change"])
+
+
 
 class CacheTests(unittest.TestCase):
     def test_throttle_and_preserve_last_valid_quote_on_source_failure(self):

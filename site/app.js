@@ -33,7 +33,7 @@ const STATUS = {
 };
 const EXTERNAL = new Set([
   "www.federalreserve.gov", "fred.stlouisfed.org", "www.bls.gov", "www.sge.com.cn",
-  "api.gold-api.com", "xaus.com",
+  "api.gold-api.com", "xaus.com", "standardbullion.com",
 ]);
 
 const esc = (text) => String(text ?? "").replace(/[&<>"']/g,
@@ -81,12 +81,14 @@ function metalCard(record, unit) {
   const changeLine = isNumber(change) && isNumber(changePct)
     ? `<strong class="${polarity}">${signed(change, 2)} / ${signed(changePct, 2)}%</strong>`
     : "— / —";
-  const sub = note || (record.status === "closed"
-    ? "保留最近一次有效报价" : "暂无同源前收基准");
+  const sub = isNumber(record.previous_close)
+    ? `前收 ${numeric(record.previous_close)} · ${record.close_date} UTC`
+    : note || (record.status === "closed" ? "保留最近一次有效报价" : "暂无同源前收基准");
+  const timeLabel = record.sample_minutes ? "报价采样" : "供应商更新";
   return {
     main: metric(isNumber(value) ? numeric(value) : "暂无有效报价", unit),
     details: `<p>当日涨跌 ${changeLine}</p><p>${esc(sub)}</p>`,
-    timing: updated ? footnote("供应商更新", updated)
+    timing: updated ? footnote(timeLabel, updated)
       : record.fetched_at ? `源更新时间未知 · ${footnote("系统获取", record.fetched_at)}`
         : "源更新时间未知",
   };

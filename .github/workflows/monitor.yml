@@ -22,6 +22,8 @@ jobs:
     if: github.event.repository.private == false && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 7
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
     permissions:
       contents: write
       pages: read
@@ -29,14 +31,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Resolve Pages address
         id: pages
+        continue-on-error: true
         uses: actions/configure-pages@v5
       - name: Restore latest successfully published cache
+        if: steps.pages.outcome == 'success'
         env:
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: |
           if curl --fail --silent --show-error --max-time 8 "$PAGES_URL/data/snapshot.json" -o /tmp/previous-monitor.json; then
             python3 - <<'PY'
-          import os
           from pathlib import Path
           from monitor.collector import DEFAULT, SOURCES, read_snapshot, write_snapshot
           from monitor.common import instant
@@ -54,6 +57,22 @@ jobs:
         run: |
           python3 -m unittest discover -s tests
           python3 -m monitor.collector
+      - name: Record collection result
+        run: |
+          python3 - <<'PY'
+          import os
+          from monitor.collector import DEFAULT, read_snapshot
+
+          snapshot = read_snapshot(DEFAULT)
+          records = snapshot["indicators"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
+              report.write(f"Snapshot (UTC): `{snapshot['generated_at']}`\n\n")
+              report.write("| Indicator | State | Last checked (UTC) | Source time (UTC) |\n")
+              report.write("| --- | --- | --- | --- |\n")
+              for row in records.values():
+                  report.write(f"| {row['id']} | {row['status']} | {row['checked_at'] or '—'} | "
+                               f"{row['source_updated_at'] or '—'} |\n")
+          PY
       - name: Keep one recoverable snapshot per UTC day
         run: |
           last_day="$(git log -1 --format=%cs -- site/data/snapshot.json)"
@@ -68,6 +87,7 @@ jobs:
           retention-days: 1
   deploy:
     needs: collect
+    if: needs.collect.outputs.pages_ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

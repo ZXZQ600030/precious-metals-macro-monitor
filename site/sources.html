@@ -23,8 +23,8 @@
       <table>
         <thead><tr><th scope="col">指标</th><th scope="col">实际来源 / 原始链接</th><th scope="col">获取方式</th><th scope="col">源更新频率</th><th scope="col">系统检查频率</th><th scope="col">延迟 / 使用限制</th><th scope="col">账户 / 成本</th></tr></thead>
         <tbody>
-          <tr><th scope="row">国际现货黄金</th><td><a href="https://api.gold-api.com/price/XAU">Gold API XAU</a>、<a href="https://xaus.com/api/v1/spot?compact=1">XAUS 备用</a></td><td>HTTPS JSON</td><td>主源约 30 秒，备用约 1 分钟</td><td>约 10 分钟</td><td>供应商延迟未公布。主源免密钥、无固定价端点配额，受合理使用约束。缺同源前收，涨跌留空。备用与主源并非独立上游。</td><td>免注册 / ¥0</td></tr>
-          <tr><th scope="row">国际现货白银</th><td><a href="https://api.gold-api.com/price/XAG">Gold API XAG</a></td><td>HTTPS JSON</td><td>约 30 秒</td><td>约 10 分钟</td><td>供应商延迟未公布。免密钥、无固定价端点配额，受合理使用约束。缺同源前收，涨跌留空。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">国际现货黄金</th><td><a href="https://standardbullion.com/market-data">Data by Standard Bullion</a> · <a href="https://standardbullion.com/api/v1/market/history?metal=XAU&amp;range=24h">现货采样</a> · <a href="https://standardbullion.com/api/v1/market/history?metal=XAU&amp;range=1y">前收</a></td><td>HTTPS JSON · 同源批发现货采样及日收盘</td><td>现货样本 15 分钟，收盘每日发布</td><td>约 10 分钟</td><td>延迟行情；免费匿名限额 120 次/分钟/IP。<a href="https://api.gold-api.com/price/XAU">Gold API</a>、<a href="https://xaus.com/api/v1/spot?compact=1">XAUS</a> 备用仅显示价格。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">国际现货白银</th><td><a href="https://standardbullion.com/market-data">Data by Standard Bullion</a> · <a href="https://standardbullion.com/api/v1/market/history?metal=XAG&amp;range=24h">现货采样</a> · <a href="https://standardbullion.com/api/v1/market/history?metal=XAG&amp;range=1y">前收</a></td><td>HTTPS JSON · 同源批发现货采样及日收盘</td><td>现货样本 15 分钟，收盘每日发布</td><td>约 10 分钟</td><td>延迟行情；免费匿名限额 120 次/分钟/IP。<a href="https://api.gold-api.com/price/XAG">Gold API</a> 备用仅显示价格。</td><td>免注册 / ¥0</td></tr>
           <tr><th scope="row">中国现货黄金</th><td><a href="https://www.sge.com.cn/sjzx/quotation_daily_new">上金所 Au99.99 官方查阅</a></td><td>官方原页链接</td><td>日表按交易日，另有官方延时行情</td><td>—</td><td>免费自动展示权限未确认，报价留空。<a href="https://www.sge.com.cn/sjzx/rzxxs/5147591">授权说明</a></td><td>查阅免注册 / 本站 ¥0</td></tr>
           <tr><th scope="row">中国现货白银</th><td><a href="https://www.sge.com.cn/sjzx/quotation_daily_new">上金所 Ag99.99 官方查阅</a></td><td>官方原页链接</td><td>日表按交易日，可能无成交</td><td>—</td><td>免费自动展示权限未确认，最近有效价亦留空。<a href="https://www.sge.com.cn/sjzx/rzxxs/1000000010">数据产品说明</a></td><td>查阅免注册 / 本站 ¥0</td></tr>
           <tr><th scope="row">联邦基金目标区间</th><td><a href="https://www.federalreserve.gov/feeds/press_monetary.xml">美联储货币政策公告</a>、<a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU">FRED 目标利率上下限</a></td><td>RSS、实施公告 HTML、CSV</td><td>决议时 / FRED 日频</td><td>约 1 小时，决议窗口约 5–10 分钟</td><td>FRED 同步可能滞后。公开下载未公布固定配额。</td><td>免注册 / ¥0</td></tr>
@@ -36,12 +36,24 @@
         </tbody>
       </table>
     </div>
+    <h2>中国现货来源核查</h2>
+    <ul>
+      <li>上海黄金交易所日行情可免费查看 Au99.99 与 Ag99.99。交易所把展示、历史及延迟行情列入授权经营范围，公开查阅页面未授予本站自动展示权。<a href="https://www.sge.com.cn/sjzx/quotation_daily_new">官方日行情</a> · <a href="https://www.sge.com.cn/sjzx/rzxxs">行情产品服务</a></li>
+      <li>东方财富可查阅 AU9999，其协议要求事先取得交易所书面同意才可复制、提供行情。<a href="https://quote.eastmoney.com/q/118.AU9999.html">AU9999 行情</a> · <a href="https://about.eastmoney.com/home/protocol">服务协议</a></li>
+      <li>新浪财经可查阅 Au99.99 历史表。新浪说明免费行情由合作方提供，未查到可用于公开看板的转授权或 Ag99.99 同口径稳定接口。<a href="https://vip.stock.finance.sina.com.cn/q/view/vGold_History.php?breed=AU9999">Au99.99 历史表</a> · <a href="https://finance.sina.com.cn/">新浪行情说明</a></li>
+      <li>金投网可查贵金属行情，公开资料中的白银比价以 Ag(T+D) 为准，未查到可自动获取、带实际时点且授权公开展示的 Ag99.99 接口。其行情中心在核查环境里返回 HTTP 503。<a href="https://quote.cngold.org/gjs/">行情中心</a> · <a href="https://www.cngold.org/img_date/gold-cny-price.html">公制比价</a></li>
+      <li>接口盒子的免费 SGE 延迟接口有这两个合约，字段提供日期而非分钟时点，运营方的条款将使用资质交由调用方办理，未提供上金所公开转授权。<a href="https://www.apihz.cn/api/jinronggoldshnew.html">接口字段与条款</a></li>
+    </ul>
+    <p>目前可免费通过卡片链接查看上金所原页。若交易所或已授权信息商提供书面免费展示许可，可优先采用带源时点的日行情，保留 Ag99.99 最近有效成交。</p>
+    <h2>国际现货与 CPI 复核</h2>
+    <p>国际现货仅取 Standard Bullion 自家交易所用批发报价序列中的 15 分钟公开样本。涨跌以同一序列上一有有效收盘的 UTC 工作日作比较，日标签不代表成交的分钟时点。周末沿用最近有效样本。<a href="https://standardbullion.com/gold-price-api">采样及收盘定义</a></p>
+    <p>2026 年 12 月 4 日复核时，BLS 当期新闻稿与表 A 均显示 2026 年 10 月整体 CPI 同比缺报，季调环比为 +0.4%。官方未季调序列显示 2026 年 10 月指数为 337.511，2025 年 10 月为缺值，脚注原因为拨款中断。<a href="https://www.bls.gov/news.release/cpi.nr0.htm">当期新闻稿</a> · <a href="https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0">未季调整体 CPI-U</a> · <a href="https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0">季调整体 CPI-U</a> · <a href="https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm">BLS 专项说明</a></p>
     <h2>运行与配额</h2>
     <ul>
       <li>Python 标准库负责采集、解析及缓存。网页每 60 秒读取静态快照，刷新按钮也只读取快照。两者均以免费开源工具运行。</li>
       <li>生产自动任务以 GitHub Free 公开仓库为前提，使用免费标准运行器。网站使用默认 Pages 子域名，无购买域名、数据库或托管的环节。Pages 的网站上限为 1 GB、带宽软上限为每月 100 GB。本终端的一份完整网页资源不到 100 KB。<a href="https://docs.github.com/en/actions/concepts/billing-and-usage">Actions 用量</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">Pages 限制</a></li>
       <li>GitHub 定时任务可能排队或被丢弃，公开仓库超过 60 天无活动时可能禁用定时任务。调度器每个 UTC 日最多提交一次恢复快照。停跑后，仓库所有者可在 Actions 页重新启用。<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule">GitHub 定时工作流</a></li>
-      <li>源站限制时保留最近经验证的值和原始时间，并按返回的限流信息退避。国际现货源缺少权威节假日日历，周末休市按常规美东交易时段判定，其他长时间不更新显示“可能过期”。<a href="https://gold-api.com/faqs">Gold API FAQ</a> · <a href="https://gold-api.com/terms">使用条款</a> · <a href="https://www.bls.gov/opub/copyright-information.htm">BLS 版权说明</a></li>
+      <li>源站限制时保留最近经验证的值和原始时间，并按返回的限流信息退避。国际现货源未提供完整节假日闭市日历，周末休市按常规美东交易时段判定，其他长时间不更新显示“可能过期”。<a href="https://gold-api.com/faqs">Gold API FAQ</a> · <a href="https://gold-api.com/terms">使用条款</a> · <a href="https://www.bls.gov/opub/copyright-information.htm">BLS 版权说明</a></li>
     </ul>
   </main>
 </body>

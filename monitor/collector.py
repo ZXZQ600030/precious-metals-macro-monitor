@@ -14,8 +14,8 @@ from .common import SourceError, UTC, instant, iso
 
 DEFAULT = Path(__file__).resolve().parents[1] / "site" / "data" / "snapshot.json"
 SOURCES = {
-    "xau": ("国际现货黄金", "Gold API", metals.GOLD + "XAU", "美元 / 金衡盎司"),
-    "xag": ("国际现货白银", "Gold API", metals.GOLD + "XAG", "美元 / 金衡盎司"),
+    "xau": ("国际现货黄金", metals.STANDARD_LABEL, metals.STANDARD + "/market-data", "美元 / 金衡盎司"),
+    "xag": ("国际现货白银", metals.STANDARD_LABEL, metals.STANDARD + "/market-data", "美元 / 金衡盎司"),
     "au9999": ("中国现货黄金", "上海黄金交易所", metals.SGE, "人民币 / 克"),
     "ag9999": ("中国现货白银", "上海黄金交易所", metals.SGE, "人民币 / 千克"),
     "rate": ("联邦基金目标利率", "美联储 · FRED", fed.FRED, "%"),
@@ -90,15 +90,21 @@ def due(record, now, minutes):
 
 def fetch(key, now, record):
     if key in ("xau", "xag"):
+        symbol = key.upper()
         try:
-            return metals.international(key.upper(), now, record)
-        except SOURCE_ERRORS as error:
-            if key == "xag" or getattr(error, "retry_after", None):
+            return metals.standard_spot(symbol, now, record)
+        except SOURCE_ERRORS as primary_error:
+            if getattr(primary_error, "retry_after", None):
                 raise
             try:
-                return metals.xaus_quote("XAU", now, record)
-            except SOURCE_ERRORS:
-                raise error
+                return metals.international(symbol, now, record)
+            except SOURCE_ERRORS as fallback_error:
+                if key == "xag" or getattr(fallback_error, "retry_after", None):
+                    raise
+                try:
+                    return metals.xaus_quote("XAU", now, record)
+                except SOURCE_ERRORS:
+                    raise fallback_error from primary_error
     if key == "rate":
         return fed.policy(now, record)
     if key == "fomc":
