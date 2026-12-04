@@ -10,7 +10,8 @@ STANDARD = "https://standardbullion.com"
 STANDARD_HISTORY = STANDARD + "/api/v1/market/history"
 STANDARD_LABEL = "Data by Standard Bullion"
 STANDARD_UNIT = "USD per troy ounce"
-SGE = "https://www.sge.com.cn/sjzx/quotation_daily_new"
+SGE_GOLD = "https://www.sge.com.cn/sjzx/jzj"
+SGE_SILVER = "https://www.sge.com.cn/sjzx/shyjzj"
 
 
 def weekend_closed(now):
@@ -129,7 +130,6 @@ def quote(price, stamp, now, previous, source, url):
     return fields
 
 
-def domestic(symbol):
-    return {"value": None, "unit": {"Au99.99": "人民币 / 克", "Ag99.99": "人民币 / 千克"}[symbol],
-            "source_name": "上海黄金交易所 · 官方查阅", "source_url": SGE, "status": "unlicensed",
-            "delay": None, "note": "免费自动展示授权未确认 · 可查阅上金所官方行情"}
+def domestic(url):
+    return {"value": None, "source_name": "上金所官方查询", "source_url": url,
+            "status": "unlicensed", "note": "早盘及午盘基准价 · 免费展示授权待核实"}

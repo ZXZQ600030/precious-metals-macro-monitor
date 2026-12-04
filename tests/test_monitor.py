@@ -55,6 +55,26 @@ class SourceTests(unittest.TestCase):
         self.assertEqual((observed, bounds, effective, prior),
                          (date(2026, 9, 18), (3.75, 4.00), date(2026, 9, 17), (3.5, 3.75)))
 
+    def test_new_fomc_decision_is_announced_before_the_effective_range_changes(self):
+        link = fed.ROOT + "/newsevents/pressreleases/monetary20260916a.htm"
+        feed = f"""<rss><channel><item><title>Federal Reserve issues FOMC statement</title>
+        <link>{link}</link><pubDate>Wed, 16 Sep 2026 18:00:00 GMT</pubDate>
+        </item></channel></rss>"""
+        data = {
+            fed.FRED: "observation_date,DFEDTARL,DFEDTARU\n2026-09-14,3.25,3.50\n2026-09-15,3.50,3.75\n2026-09-16,3.50,3.75",
+            fed.RSS: feed,
+            link[:-4] + "1.htm": "Effective September 17, 2026, the Federal Open Market Committee directs the Desk to maintain the target range of 3-3/4 to 4 percent.",
+        }
+        read = lambda url: (data[url], {})
+        before = fed.policy(clock("2026-09-16T18:10:00+00:00"), {}, read)
+        self.assertEqual(before["value"], [3.5, 3.75])
+        self.assertEqual(before["announced_change"]["target"], [3.75, 4.0])
+        self.assertEqual(before["announced_change"]["effective_date"], "2026-09-17")
+        after = fed.policy(clock("2026-09-17T04:10:00+00:00"), before, read)
+        self.assertEqual(after["value"], [3.75, 4.0])
+        self.assertIsNone(after["announced_change"])
+        self.assertEqual(after["published_at"], "2026-09-16T18:00:00Z")
+
     def test_bls_missing_year_over_year_is_not_zero(self):
         markup = '''<table id="cpi_pressa"><tr><th id="s">Seasonal</th><th id="a">Unadjusted 12-mos.</th></tr>
         <tr><th id="s1">Sep. 2026</th><th id="s2">Oct. 2026</th></tr>
@@ -200,6 +220,32 @@ class CacheTests(unittest.TestCase):
         records["nfp"]["period"] = "2026-12"
         collector.resolve_events(records, {}, now)
         self.assertEqual(records["nfp_next"]["period"], "2027-01")
+
+    def test_new_fred_observation_advances_both_macro_calendars(self):
+        now = clock("2026-12-10T13:40:00+00:00")
+        rows = macro_fred.series_rows("""observation_date,PAYEMS,CPIAUCSL,CPIAUCNS
+2025-10-01,158000,,
+2025-11-01,158100,325,324
+2026-09-01,159128,336.298,336.940
+2026-10-01,159293,337.476,337.511
+2026-11-01,159400,338.50,338.00
+""")
+        records = {key: collector.empty(key) for key in collector.SOURCES}
+        old = {}
+        for kind, release in (("nfp", "04"), ("cpi", "10")):
+            event = {"period": "2026-11", "scheduled_at": f"2026-12-{release}T13:30:00Z"}
+            next_event = {"period": "2026-12", "scheduled_at": f"2027-01-{release}T13:30:00Z"}
+            key = f"{kind}_next"
+            records[key]["events"] = [event, next_event]
+            old[kind] = {"period": "2026-10"}
+            old[key] = event
+            calculate = macro_fred.payroll if kind == "nfp" else macro_fred.inflation
+            records[kind] = calculate(rows, now, old[kind], records[key])
+            self.assertEqual(records[kind]["published_at"], event["scheduled_at"])
+        collector.resolve_events(records, old, now)
+        self.assertEqual(records["nfp_next"]["period"], "2026-12")
+        self.assertEqual(records["cpi_next"]["period"], "2026-12")
+        self.assertFalse(records["cpi_next"]["waiting"])
 
     def test_future_or_older_release_is_not_published(self):
         now = clock("2026-12-04T13:29:00+00:00")

@@ -16,8 +16,8 @@ DEFAULT = Path(__file__).resolve().parents[1] / "site" / "data" / "snapshot.json
 SOURCES = {
     "xau": ("国际现货黄金", metals.STANDARD_LABEL, metals.STANDARD + "/market-data", "美元 / 金衡盎司"),
     "xag": ("国际现货白银", metals.STANDARD_LABEL, metals.STANDARD + "/market-data", "美元 / 金衡盎司"),
-    "au9999": ("中国现货黄金", "上海黄金交易所", metals.SGE, "人民币 / 克"),
-    "ag9999": ("中国现货白银", "上海黄金交易所", metals.SGE, "人民币 / 千克"),
+    "au9999": ("中国现货黄金", "上海黄金交易所", metals.SGE_GOLD, "人民币 / 克"),
+    "ag9999": ("中国现货白银", "上海黄金交易所", metals.SGE_SILVER, "人民币 / 千克"),
     "rate": ("联邦基金目标利率", "美联储 · FRED", fed.FRED, "%"),
     "fomc": ("下次 FOMC 议息会议", "美联储 · FOMC 日历", fed.CALENDAR, None),
     "nfp": ("最新非农就业", "BLS · 就业形势", bls.NFP, "万人"),
@@ -196,8 +196,8 @@ def collect(path, now=None, loader=fetch, recheck_timeouts=False):
     snapshot = read_snapshot(path)
     old = snapshot["indicators"]
     records = {key: {**empty(key), **old.get(key, {})} for key in SOURCES}
-    for key, symbol in (("au9999", "Au99.99"), ("ag9999", "Ag99.99")):
-        records[key] = {**empty(key), **metals.domestic(symbol)}
+    for key in ("au9999", "ag9999"):
+        records[key] = {**empty(key), **metals.domestic(SOURCES[key][2])}
     if loader is fetch and os.environ.get("MONITOR_MACRO_SOURCE") == "fred":
         for key in ("nfp", "nfp_next", "cpi", "cpi_next"):
             record = records[key]

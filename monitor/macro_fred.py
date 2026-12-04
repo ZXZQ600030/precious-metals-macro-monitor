@@ -54,8 +54,8 @@ def observed_period(rows, column, now):
 
 
 def release_time(previous, period, calendar, now):
-    if previous.get("period") == period:
-        return previous.get("published_at")
+    if previous.get("period") == period and previous.get("published_at"):
+        return previous["published_at"]
     eligible = [event["scheduled_at"] for event in calendar.get("events", [])
                 if event.get("period") == period and instant(event["scheduled_at"]) <= now]
     return max(eligible) if eligible else None
@@ -93,10 +93,11 @@ def last_year(period):
 def inflation(rows, now, previous, calendar):
     period = observed_period(rows, "CPIAUCSL", now)
     prior = previous_month(period)
-    yoy = ratio(rows, "CPIAUCNS", period, last_year(period))
+    base = last_year(period)
+    yoy = ratio(rows, "CPIAUCNS", period, base)
     note = None
     if yoy is None:
-        note = ("BLS 未公布本期整体 CPI 同比" if "CPIAUCNS" in rows[period]
+        note = (f"{base} 基期指数缺失" if "CPIAUCNS" in rows[period]
                 else "FRED 尚无本期未季调整体 CPI 指数")
     return {"value": yoy, "period": period, "prior_period": prior, "unit": "%",
             "mom": ratio(rows, "CPIAUCSL", period, prior),

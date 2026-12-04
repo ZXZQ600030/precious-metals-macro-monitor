@@ -18,8 +18,8 @@ const SECTIONS = {
 const SPEC = {
   xau: ["国际现货黄金", "XAU/USD", "美元 / 金衡盎司", "https://api.gold-api.com/price/XAU", "Gold API"],
   xag: ["国际现货白银", "XAG/USD", "美元 / 金衡盎司", "https://api.gold-api.com/price/XAG", "Gold API"],
-  au9999: ["中国现货黄金", "SGE · Au99.99", "人民币 / 克", "https://www.sge.com.cn/sjzx/quotation_daily_new", "上海黄金交易所"],
-  ag9999: ["中国现货白银", "SGE · Ag99.99", "人民币 / 千克", "https://www.sge.com.cn/sjzx/quotation_daily_new", "上海黄金交易所"],
+  au9999: ["中国现货黄金", "SGE · 上海金基准价查询", "人民币 / 克", "https://www.sge.com.cn/sjzx/jzj", "上金所官方查询"],
+  ag9999: ["中国现货白银", "SGE · 上海银基准价查询", "人民币 / 千克", "https://www.sge.com.cn/sjzx/shyjzj", "上金所官方查询"],
   rate: ["联邦基金目标利率", "FED FUNDS TARGET RANGE", "%", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU", "FRED"],
   fomc: ["下次 FOMC 议息会议", "FOMC MEETING", "", "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "美联储"],
   nfp: ["最新非农就业", "NFP · SEASONALLY ADJUSTED", "万人", "https://www.bls.gov/news.release/empsit.nr0.htm", "BLS"],
@@ -76,6 +76,13 @@ const countdown = (when) => when
   ? `<strong data-countdown="${esc(when)}">—</strong>` : "—";
 
 function metalCard(record, unit) {
+  if (record.status === "unlicensed") {
+    return {
+      main: metric("暂无有效报价", unit),
+      details: "<p>早盘及午盘基准价</p><p>免费展示授权待核实</p>",
+      timing: "仅供官方查询",
+    };
+  }
   const { value, change, change_pct: changePct, note, source_updated_at: updated } = record;
   const polarity = change > 0 ? "rise" : change < 0 ? "fall" : "";
   const changeLine = isNumber(change) && isNumber(changePct)
@@ -85,9 +92,10 @@ function metalCard(record, unit) {
     ? `前收 ${numeric(record.previous_close)} · ${record.close_date} UTC`
     : note || (record.status === "closed" ? "保留最近一次有效报价" : "暂无同源前收基准");
   const timeLabel = record.sample_minutes ? "报价采样" : "供应商更新";
+  const check = record.fetched_at ? `<p>${footnote("系统最近核验", record.fetched_at)}</p>` : "";
   return {
     main: metric(isNumber(value) ? numeric(value) : "暂无有效报价", unit),
-    details: `<p>当日涨跌 ${changeLine}</p><p>${esc(sub)}</p>`,
+    details: `<p>当日涨跌 ${changeLine}</p><p>${esc(sub)}</p>` + check,
     timing: updated ? footnote(timeLabel, updated)
       : record.fetched_at ? `源更新时间未知 · ${footnote("系统获取", record.fetched_at)}`
         : "源更新时间未知",
@@ -103,9 +111,13 @@ function rateCard(record) {
       : `下限 ${signed(lowDelta * 100, 0)} bp / 上限 ${signed(highDelta * 100, 0)} bp`) : "—";
   const previousRange = record.prior?.every(isNumber)
     ? ` · ${numeric(record.prior[0])}%–${numeric(record.prior[1])}% → ${numeric(low)}%–${numeric(high)}%` : "";
+  const announced = record.announced_change;
+  const pending = announced?.target?.every(isNumber)
+    ? `<p>已公布目标 ${numeric(announced.target[0])}%–${numeric(announced.target[1])}% · 美东 ${esc(announced.effective_date)} 生效</p>`
+    : "";
   return {
     main: metric(isNumber(low) && isNumber(high) ? `${numeric(low)} – ${numeric(high)}` : "—", "%"),
-    details: `<p>最近调整 <strong>${esc(delta)}</strong>${esc(previousRange)}</p><p>美东生效日 ${esc(record.effective_date ?? "—")}</p>`,
+    details: `<p>最近调整 <strong>${esc(delta)}</strong>${esc(previousRange)}</p><p>美东生效日 ${esc(record.effective_date ?? "—")}</p>` + pending,
     timing: record.source_updated_at ? footnote("源更新", record.source_updated_at)
       : record.fetched_at ? `源更新时间未知 · ${footnote("系统获取", record.fetched_at)}` : "源更新时间未知",
   };
@@ -139,10 +151,13 @@ function actualMacro(record, type) {
       timing,
     };
   }
+  const missingReason = !isNumber(record.value) && record.period
+    ? (record.period === "2026-10" ? "2025 年 10 月基期指数缺失" : record.note) : null;
   return {
     main: metric(record.period && !isNumber(record.value) ? "缺报" : numeric(record.value, 1), "% · 整体同比"),
     details: `<p>${period(record.period)} · 季调环比 ${percent(record.mom)}</p>`
-      + `<p>上期同比 ${percent(record.prior)} · 环比 ${percent(record.prior_mom)}</p>` + dateLine,
+      + `<p>上期同比 ${percent(record.prior)} · 环比 ${percent(record.prior_mom)}</p>`
+      + (missingReason ? `<p>${esc(missingReason)}</p>` : "") + dateLine,
     timing,
   };
 }
@@ -185,7 +200,8 @@ function card(id, record) {
     </header>
     ${content.main}<div class="detail">${content.details}</div>
     <footer class="card-foot" title="${esc(notes)}"><span>${esc(content.timing)}</span>
-      ${record.cached_bls_date ? sourceLink(fallbackUrl, "BLS · 已核验日历")
+      ${record.status === "unlicensed" ? sourceLink(fallbackUrl, fallbackName)
+        : record.cached_bls_date ? sourceLink(fallbackUrl, "BLS · 已核验日历")
         : sourceLink(record.source_url || fallbackUrl, record.source_name || fallbackName)}
     </footer>
   </article>`;

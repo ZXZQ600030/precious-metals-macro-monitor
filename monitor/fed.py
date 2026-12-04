@@ -90,6 +90,7 @@ def policy(now, previous, read=request):
     source = previous.get("source_url") if published else FRED
     name = "美联储 · 实施公告" if published else "FRED · 目标利率区间"
     fed_verified = False
+    announced_change = None
     try:
         feed, _ = read(RSS)
         entries = [entry for entry in ETXML.fromstring(feed).findall("./channel/item")
@@ -105,6 +106,9 @@ def policy(now, previous, read=request):
             note, _ = read(note_url)
             note_date, note_rate = implementation(note)
             if note_date > today:
+                if announced_change is None and note_rate != rate:
+                    announced_change = {"target": list(note_rate), "published_at": iso(publication),
+                                        "effective_date": note_date.isoformat(), "source_url": note_url}
                 continue
             fed_verified = True
             if rate is None or (note_date > effective and note_rate != rate):
@@ -122,6 +126,7 @@ def policy(now, previous, read=request):
             "prior": list(prior) if prior else None, "adjustment": deltas,
             "effective_date": effective.isoformat(), "published_at": published,
             "source_updated_at": published, "source_name": name, "source_url": source, "detail_url": FRED,
+            "announced_change": announced_change,
             "status": "stale" if not fed_verified and observed and (today - observed).days > 3 else "official"}
 
 

@@ -105,6 +105,7 @@ jobs:
       - name: Record collection result
         run: |
           python3 - <<'PY'
+          from hashlib import sha256
           import os
           from datetime import datetime
           from monitor.collector import DEFAULT, read_snapshot, write_snapshot
@@ -116,8 +117,11 @@ jobs:
           snapshot["automation_run_id"] = os.environ["GITHUB_RUN_ID"]
           write_snapshot(DEFAULT, snapshot)
           records = snapshot["indicators"]
+          digest = sha256(DEFAULT.read_bytes()).hexdigest()
+          print(f"Published snapshot SHA256: {digest}")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
               report.write(f"Snapshot (UTC): `{snapshot['generated_at']}`\n\n")
+              report.write(f"SHA256: `{digest}`\n\n")
               report.write("| Indicator | State | Last checked (UTC) | Source time (UTC) |\n")
               report.write("| --- | --- | --- | --- |\n")
               for row in records.values():

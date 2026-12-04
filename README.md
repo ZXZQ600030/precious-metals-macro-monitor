@@ -35,14 +35,14 @@ git remote add origin https://github.com/OWNER/REPOSITORY.git
 git push -u origin main
 ```
 
-工作流日志列出各指标的核验时间和来源时间。公开快照的 automation_finished_at 和 automation_trigger 记录实际 GitHub 运行状态，不替代指标源更新时间。Pages 尚未启用时仍会采集并生成短期构建产物。工作流只在公开仓库的 `main` 运行。默认每 10 分钟触发，工作日美东常见发布窗口加密，源站另有独立节流与退避。发布站点的上一份快照供下次采集恢复。默认分支每个 UTC 日最多保存一份恢复快照。GitHub 自动令牌仅在 Actions 内使用，数据源无需密钥。GitHub 时钟调度可能延迟或跳过，公开仓库 60 天无活动时可能禁用定时任务。项目使用的 Actions 运行器、存储设计和 Pages 域名可在 GitHub Free 下运行，站点无需域名购买、付费数据库、付费 API、信用卡或试用套餐。 [Actions 计费](https://docs.github.com/en/actions/concepts/billing-and-usage) · [GitHub 定时机制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Pages 限额](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+工作流日志列出各指标的核验时间和来源时间，并打印待发布快照的 SHA256。公开快照的 automation_finished_at 和 automation_trigger 记录实际 GitHub 运行状态，不替代指标源更新时间。Pages 尚未启用时仍会采集并生成短期构建产物。工作流只在公开仓库的 `main` 运行。默认每 10 分钟触发，工作日美东常见发布窗口加密，源站另有独立节流与退避。发布站点的上一份快照供下次采集恢复。默认分支每个 UTC 日最多保存一份恢复快照。GitHub 自动令牌仅在 Actions 内使用，数据源无需密钥。GitHub 时钟调度可能延迟或跳过，公开仓库 60 天无活动时可能禁用定时任务。项目使用的 Actions 运行器、存储设计和 Pages 域名可在 GitHub Free 下运行，站点无需域名购买、付费数据库、付费 API、信用卡或试用套餐。 [Actions 计费](https://docs.github.com/en/actions/concepts/billing-and-usage) · [GitHub 定时机制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Pages 限额](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 ## 指标来源及限制
 
 完整的十项逐项清单在网页底部的「数据来源与运行成本」中，也可运行后直接打开 `sources.html`。
 
 - **XAU/USD 与 XAG/USD** 采用 Standard Bullion 免费批发现货 15 分钟采样及同源 UTC 日收盘，价格为美元／金衡盎司。主源允许署名展示，匿名上限为每 IP 每分钟 120 次，无需账户或 API 密钥。现货价格与采样时刻原样显示，涨跌分别为采样价减同源前收以及差额除以前收。周末沿用最近有效样本，其它长时间停更显示可能过期。主源无法获取且无明确源站访问限制时，回退到 Gold API，黄金另有 XAUS 备用，备用只显示价格。 [Standard Bullion 数据与条款](https://standardbullion.com/market-data) · [Gold API 文档](https://gold-api.com/docs)
-- **Au99.99 与 Ag99.99** 保留与上金所官方页面的对应关系。交易所明确要求行情传播得到授权。核查到的免费渠道未能同时满足精确合约、时间口径和可自动展示的授权标准。卡片显示暂无有效报价，未启用自动采集。数据清单记录了东方财富、新浪财经、金投网和接口盒子的核查结果与免费查阅替代方案。 [上金所官方行情](https://www.sge.com.cn/sjzx/quotation_daily_new) · [行情传播授权说明](https://www.sge.com.cn/sjzx/rzxxs/5147591)
+- **中国市场现货黄金与白银** 卡片分别提供上海金、上海银官方基准价查询。两项使用人民币/克与人民币/千克，均有交易日早盘及午盘基准。上金所、华通铂银、上海有色网及其他候选的免费自动展示权限尚未核实，卡片保留无报价状态及官方查询入口。 [上海金基准价](https://www.sge.com.cn/sjzx/jzj) · [上海银基准价](https://www.sge.com.cn/sjzx/shyjzj) · [上金所行情产品服务](https://www.sge.com.cn/sjzx/rzxxs/1000000010)
 - **目标利率与下次 FOMC** 以美联储实施公告、会议日历和 FRED 目标上下限序列交叉核验。当前目标区间是政策利率口径。决议钟点由官方月历确认，未发布时使用美联储公布的常规发布时间并标为预计。 [美联储货币政策 RSS](https://www.federalreserve.gov/feeds/press_monetary.xml) · [FRED 原始 CSV](https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU) · [会议日历](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)
 - **非农就业与 CPI** 的原始统计来自美国劳工统计局。GitHub 执行器访问 BLS 网页时收到 HTTP 403，云端改用独立公开的圣路易斯联储 FRED，以 `PAYEMS` 计算季调总非农月差，以 `CPIAUCNS` 计算未季调整体同比，并以 `CPIAUCSL` 计算季调环比。FRED 日历提供美国中部时间，系统保留已核实的 BLS 参考月与日期。未能匹配的参考月标为待核验。FRED 数据同步可能晚于 BLS 正式公布。默认本地模式保留 BLS 新闻稿、官方表格及日历采集。2026 年 10 月整体 CPI 同比在新闻稿、BLS 公共数据库及 FRED 同一官方序列中均为缺值。 [FRED 数据](https://fred.stlouisfed.org/graph/fredgraph.csv?id=PAYEMS,CPIAUCSL,CPIAUCNS) · [非农日历](https://fred.stlouisfed.org/releases/calendar?rid=50) · [CPI 日历](https://fred.stlouisfed.org/releases/calendar?rid=10) · [BLS CPI 新闻稿](https://www.bls.gov/news.release/cpi.nr0.htm)
 
