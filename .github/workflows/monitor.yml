@@ -80,8 +80,8 @@ jobs:
               label, request = entry
               try:
                   with urlopen(request, timeout=30) as response:
-                      sample = response.read(100)
-                      info = f"{response.status} · {response.headers.get_content_type()} · {bool(sample)}"
+                      sample = response.read(3_000_001)
+                      info = f"{response.status} · {response.headers.get_content_type()} · {len(sample)} bytes"
               except HTTPError as error:
                   info = f"HTTP {error.code}"
               except OSError as error:

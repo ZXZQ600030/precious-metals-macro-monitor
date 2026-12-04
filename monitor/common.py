@@ -37,13 +37,14 @@ class SameHostRedirect(HTTPRedirectHandler):
 OPENER = build_opener(SameHostRedirect())
 
 
-def request(url, headers=None, timeout=12):
+def request(url, headers=None, timeout=12, default_agent=False):
     if urlsplit(url).scheme != "https":
         raise SourceError("仅支持 HTTPS 数据源")
-    req = Request(url, headers={
+    request_headers = {} if default_agent else {
         "User-Agent": "PreciousMetalsUSMacroMonitor/1.0 (personal research dashboard)",
-        **(headers or {}),
-    })
+    }
+    request_headers.update(headers or {})
+    req = Request(url, headers=request_headers)
     try:
         with OPENER.open(req, timeout=timeout) as reply:
             data = reply.read(3_000_001)

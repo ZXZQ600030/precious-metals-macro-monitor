@@ -18,7 +18,7 @@ SERIES_LOCK = Lock()
 
 
 def read_fred(url):
-    return request(url, timeout=30)
+    return request(url, timeout=30, default_agent=True)
 
 
 @lru_cache(maxsize=4)
