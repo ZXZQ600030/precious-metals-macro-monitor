@@ -1,0 +1,148 @@
+import tempfile
+import unittest
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from monitor import bls, collector, fed, metals
+from monitor.common import SourceError, et_time, instant, iso
+
+
+def clock(value):
+    return datetime.fromisoformat(value)
+
+
+class SourceTests(unittest.TestCase):
+    def test_america_new_york_rules(self):
+        self.assertEqual(et_time(date(2026, 3, 6), 8, 30), "2026-03-06T13:30:00Z")
+        self.assertEqual(et_time(date(2026, 3, 13), 8, 30), "2026-03-13T12:30:00Z")
+        self.assertEqual(et_time(date(2026, 10, 30), 8, 30), "2026-10-30T12:30:00Z")
+        self.assertEqual(et_time(date(2026, 11, 6), 8, 30), "2026-11-06T13:30:00Z")
+
+    def test_bls_schedule_crosses_year_and_uses_reference_month(self):
+        schedule = '''
+        <table class="outer"><tr><td><table class="release-list">
+        <tr><th>Reference Month</th><th>Release Date</th><th>Release Time</th></tr>
+        <tr><td>December 2026</td><td>Jan. 08, 2027</td><td>08:30 AM</td></tr>
+        <tr><td>February 2027</td><td>Mar. 12, 2027</td><td>08:30 AM</td></tr>
+        <tr><td>March 2027</td><td>Apr. 02, 2027</td><td>08:30 AM</td></tr>
+        </table></td></tr></table>
+        '''
+        events = bls.calendar("nfp", lambda _: (schedule, {}))
+        self.assertEqual(events[0], {"period": "2026-12", "scheduled_at": "2027-01-08T13:30:00Z"})
+        self.assertEqual(events[1]["scheduled_at"], "2027-03-12T13:30:00Z")
+        self.assertEqual(events[2]["scheduled_at"], "2027-04-02T12:30:00Z")
+
+    def test_fomc_cross_year_and_40_minute_window(self):
+        markup = '''
+        <h4>2026 FOMC Meetings</h4>
+        <div class="fomc-meeting__month">December</div><div class="fomc-meeting__date">8-9*</div>
+        <h4>2027 FOMC Meetings</h4>
+        <div class="fomc-meeting__month">January</div><div class="fomc-meeting__date">26-27</div>
+        '''
+        self.assertEqual(fed.meeting_dates(markup)[1], (date(2027, 1, 26), date(2027, 1, 27)))
+        now = clock("2026-12-09T19:40:00+00:00")
+        records = {"fomc": {"scheduled_at": "2027-01-27T19:00:00Z",
+                            "last_scheduled_at": "2026-12-09T19:00:00Z"}}
+        self.assertEqual(collector.cadence("rate", records, now), 4)
+
+    def test_fred_target_range_and_effective_date(self):
+        csv = '''observation_date,DFEDTARL,DFEDTARU
+2026-09-16,3.50,3.75
+2026-09-17,3.75,4.00
+2026-09-18,3.75,4.00
+'''
+        observed, bounds, effective, prior = fed.timeseries(csv, date(2026, 9, 19))
+        self.assertEqual((observed, bounds, effective, prior),
+                         (date(2026, 9, 18), (3.75, 4.00), date(2026, 9, 17), (3.5, 3.75)))
+
+    def test_bls_missing_year_over_year_is_not_zero(self):
+        markup = '''<table id="cpi_pressa"><tr><th id="s">Seasonal</th><th id="a">Unadjusted 12-mos.</th></tr>
+        <tr><th id="s1">Sep. 2026</th><th id="s2">Oct. 2026</th></tr>
+        <tr><th id="cpi_pressa.r.1">All items</th><td headers="s1">0.6</td>
+        <td headers="s2">0.4</td><td headers="a">-</td></tr></table>'''
+        self.assertEqual(bls.cpi_table(markup, "2026-10"), (None, .4, .6))
+
+    def test_gold_units_and_weekend_carry(self):
+        now = clock("2026-12-04T16:15:00+00:00")
+        last = {"currency": "USD", "symbol": "XAU", "price": 3602, "updatedAt": "2026-12-04T16:14:30Z"}
+        quote = metals.international("XAU", now, {}, lambda _: last)
+        self.assertEqual(quote["unit"], "美元 / 金衡盎司")
+        self.assertIsNone(quote["change"])
+        with self.assertRaises(SourceError):
+            metals.international("XAU", now, {}, lambda _: {**last, "price": 0})
+        saturday = clock("2026-12-05T16:15:00+00:00")
+        held = metals.international("XAU", saturday, quote, lambda _: {**last, "price": 3603})
+        self.assertEqual((held["status"], held["value"], held["source_updated_at"]),
+                         ("closed", quote["value"], quote["source_updated_at"]))
+        self.assertTrue(metals.weekend_closed(clock("2026-12-06T22:59:00+00:00")))
+        self.assertFalse(metals.weekend_closed(clock("2026-12-06T23:00:00+00:00")))
+
+
+class CacheTests(unittest.TestCase):
+    def test_throttle_and_preserve_last_valid_quote_on_source_failure(self):
+        now = clock("2026-12-04T07:00:00+00:00")
+        touch = []
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "snapshot.json"
+
+            def read(key, when, prior):
+                touch.append(key)
+                if key == "xau":
+                    if when != now:
+                        raise SourceError("HTTP 429", 3600)
+                    return {"value": 3625.25, "source_updated_at": iso(now - timedelta(seconds=30))}
+                return {}
+
+            data = collector.collect(path, now, read)
+            self.assertEqual(len(data["indicators"]), 10)
+            self.assertEqual(data["indicators"]["au9999"]["status"], "unlicensed")
+            self.assertIsNone(data["indicators"]["ag9999"]["value"])
+            before = data["indicators"]["xau"]
+            self.assertEqual(before["fetched_at"], iso(now))
+            self.assertNotEqual(before["fetched_at"], before["source_updated_at"])
+            touch.clear()
+            self.assertEqual(collector.collect(path, now + timedelta(minutes=1), read), data)
+            self.assertEqual(touch, [])
+            later = now + timedelta(minutes=10)
+            data = collector.collect(path, later, read)
+            after = data["indicators"]["xau"]
+            self.assertEqual(after["status"], "error")
+            for key in ("value", "source_updated_at", "fetched_at"):
+                self.assertEqual(after[key], before[key])
+            self.assertEqual(after["checked_at"], iso(later))
+            self.assertEqual(instant(after["retry_at"]), later + timedelta(hours=1))
+            touch.clear()
+            collector.collect(path, now + timedelta(minutes=40), read)
+            self.assertNotIn("xau", touch)
+
+    def test_schedule_keeps_overdue_release_until_actual_and_applies_rescheduling(self):
+        now = clock("2027-01-08T14:00:00+00:00")
+        previous_event = {"period": "2026-12", "scheduled_at": "2027-01-08T13:30:00Z"}
+        after_event = {"period": "2027-01", "scheduled_at": "2027-02-05T13:30:00Z"}
+        records = {key: collector.empty(key) for key in collector.SOURCES}
+        records["nfp"]["period"] = "2026-11"
+        records["nfp_next"]["events"] = [after_event]
+        collector.resolve_events(records, {"nfp_next": previous_event}, now)
+        self.assertEqual(records["nfp_next"]["period"], "2026-12")
+        self.assertTrue(records["nfp_next"]["waiting"])
+        changed = {**previous_event, "scheduled_at": "2027-01-12T13:30:00Z"}
+        records["nfp_next"]["events"] = [changed, after_event]
+        collector.resolve_events(records, {"nfp_next": previous_event}, now)
+        self.assertEqual(records["nfp_next"]["scheduled_at"], changed["scheduled_at"])
+        self.assertFalse(records["nfp_next"]["waiting"])
+        records["nfp"]["period"] = "2026-12"
+        collector.resolve_events(records, {}, now)
+        self.assertEqual(records["nfp_next"]["period"], "2027-01")
+
+    def test_future_or_older_release_is_not_published(self):
+        now = clock("2026-12-04T13:29:00+00:00")
+        old = {**collector.empty("nfp"), "published_at": "2026-11-06T13:30:00Z", "value": 16.5}
+        for date in ("2026-12-04T13:30:00Z", "2026-10-06T12:30:00Z"):
+            result = collector.update("nfp", old, now, lambda *_: {"published_at": date, "value": 18.6})
+            self.assertEqual(result["status"], "error")
+            self.assertEqual(result["published_at"], old["published_at"])
+            self.assertEqual(result["value"], old["value"])
+
+
+if __name__ == "__main__":
+    unittest.main()

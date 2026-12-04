@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="国际及中国贵金属现货、美联储政策及美国宏观公布日历。">
+  <meta name="color-scheme" content="light">
+  <title>贵金属与美国宏观经济监测</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至指标</a>
+  <header class="masthead" id="top">
+    <div class="mast-inner frame">
+      <div class="identity">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div>
+          <h1>贵金属与美国宏观经济监测</h1>
+          <p>PRECIOUS METALS &amp; US MACRO MONITOR</p>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="clock-block">
+          <span class="clock-label">北京时间 · UTC+8</span>
+          <time id="clock">—</time>
+        </div>
+        <div class="terminal-actions">
+          <span class="terminal-status" id="terminal-status" role="status"><i></i><span>读取数据</span></span>
+          <button class="refresh" id="refresh" type="button"><span aria-hidden="true">↻</span> 刷新数据</button>
+        </div>
+      </div>
+    </div>
+    <div class="navigation">
+      <div class="frame nav-inner">
+        <nav aria-label="指标模块">
+          <a href="#metals" data-tab aria-current="location">贵金属市场</a>
+          <a href="#fed" data-tab>美联储政策</a>
+          <a href="#macro" data-tab>美国宏观</a>
+        </nav>
+        <span class="snapshot-time" id="snapshot-time">系统快照 · —</span>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="frame">
+    <noscript>请启用 JavaScript 以读取已核验的指标和公布日历。</noscript>
+    <section id="metals" aria-labelledby="metals-title">
+      <header class="section-head">
+        <div class="section-label"><span class="section-rule gold"></span><h2 id="metals-title">贵金属市场</h2><span class="en">PRECIOUS METALS</span></div>
+        <span class="section-note">现货报价 · 红涨绿跌</span>
+      </header>
+      <div class="cards four" id="metals-cards"></div>
+    </section>
+    <section id="fed" aria-labelledby="fed-title">
+      <header class="section-head">
+        <div class="section-label"><span class="section-rule"></span><h2 id="fed-title">美联储货币政策</h2><span class="en">FEDERAL RESERVE</span></div>
+        <span class="section-note"><a href="https://www.federalreserve.gov/" target="_blank" rel="noopener noreferrer">Federal Reserve</a> / <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener noreferrer">FRED</a></span>
+      </header>
+      <div class="cards two" id="fed-cards"></div>
+    </section>
+    <section id="macro" aria-labelledby="macro-title">
+      <header class="section-head">
+        <div class="section-label"><span class="section-rule"></span><h2 id="macro-title">美国宏观经济</h2><span class="en">U.S. MACROECONOMICS</span></div>
+        <span class="section-note"><a href="https://www.bls.gov/" target="_blank" rel="noopener noreferrer">美国劳工统计局 · BLS</a></span>
+      </header>
+      <div class="cards four" id="macro-cards"></div>
+    </section>
+    <footer class="foot">
+      <p>国际现货为延迟行情，供应商端延迟未公布。宏观公布与会议时间同时显示北京时间及美国东部时间。</p>
+      <a href="sources.html">数据来源与运行成本 <span aria-hidden="true">↗</span></a>
+    </footer>
+  </main>
+</body>
+</html>

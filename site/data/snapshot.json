@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T07:16:50Z",
+  "indicators": {
+    "xau": {
+      "id": "xau",
+      "name": "国际现货黄金",
+      "value": 3639.72998,
+      "unit": "美元 / 金衡盎司",
+      "period": null,
+      "source_name": "Gold API",
+      "source_url": "https://api.gold-api.com/price/XAU",
+      "source_updated_at": "2026-12-04T07:16:44Z",
+      "published_at": null,
+      "fetched_at": "2026-12-04T07:16:50Z",
+      "checked_at": "2026-12-04T07:16:50Z",
+      "scheduled_at": null,
+      "delay": "供应商延迟未公布",
+      "status": "delayed",
+      "failures": 0,
+      "retry_at": null,
+      "change": null,
+      "change_pct": null
+    },
+    "xag": {
+      "id": "xag",
+      "name": "国际现货白银",
+      "value": 43.237499,
+      "unit": "美元 / 金衡盎司",
+      "period": null,
+      "source_name": "Gold API",
+      "source_url": "https://api.gold-api.com/price/XAG",
+      "source_updated_at": "2026-12-04T07:16:43Z",
+      "published_at": null,
+      "fetched_at": "2026-12-04T07:16:50Z",
+      "checked_at": "2026-12-04T07:16:50Z",
+      "scheduled_at": null,
+      "delay": "供应商延迟未公布",
+      "status": "delayed",
+      "failures": 0,
+      "retry_at": null,
+      "change": null,
+      "change_pct": null
+    },
+    "au9999": {
+      "id": "au9999",
+      "name": "中国现货黄金",
+      "value": null,
+      "unit": "人民币 / 克",
+      "period": null,
+      "source_name": "上海黄金交易所 · 官方查阅",
+      "source_url": "https://www.sge.com.cn/sjzx/quotation_daily_new",
+      "source_updated_at": null,
+      "published_at": null,
+      "fetched_at": null,
+      "checked_at": null,
+      "scheduled_at": null,
+      "delay": null,
+      "status": "unlicensed",
+      "failures": 0,
+      "retry_at": null,
+      "note": "免费自动展示授权未确认 · 可查阅上金所官方行情"
+    },
+    "ag9999": {
+      "id": "ag9999",
+      "name": "中国现货白银",
+      "value": null,
+      "unit": "人民币 / 千克",
+      "period": null,
+      "source_name": "上海黄金交易所 · 官方查阅",
+      "source_url": "https://www.sge.com.cn/sjzx/quotation_daily_new",
+      "source_updated_at": null,
+      "published_at": null,
+      "fetched_at": null,
+      "checked_at": null,
+      "scheduled_at": null,
+      "delay": null,
+      "status": "unlicensed",
+      "failures": 0,
+      "retry_at": null,
+      "note": "免费自动展示授权未确认 · 可查阅上金所官方行情"
+    },
+    "rate": {
+      "id": "rate",
+      "name": "联邦基金目标利率",
+      "value": [
+        3.75,
+        4.0
+      ],
+      "unit": "%",
+      "period": "2026-12-03",
+      "source_name": "美联储 · 实施公告",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a1.htm",
+      "source_updated_at": "2026-09-16T18:00:00Z",
+      "published_at": "2026-09-16T18:00:00Z",
+      "fetched_at": "2026-12-04T07:07:34Z",
+      "checked_at": "2026-12-04T07:07:34Z",
+      "scheduled_at": null,
+      "delay": null,
+      "status": "official",
+      "failures": 0,
+      "retry_at": null,
+      "prior": [
+        3.5,
+        3.75
+      ],
+      "adjustment": [
+        0.25,
+        0.25
+      ],
+      "effective_date": "2026-09-17",
+      "detail_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU"
+    },
+    "fomc": {
+      "id": "fomc",
+      "name": "下次 FOMC 议息会议",
+      "value": "2026-12-08",
+      "unit": null,
+      "period": null,
+      "source_name": "美联储 · FOMC 日历",
+      "source_url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "source_updated_at": null,
+      "published_at": null,
+      "fetched_at": "2026-12-04T07:07:34Z",
+      "checked_at": "2026-12-04T07:07:34Z",
+      "scheduled_at": "2026-12-09T19:00:00Z",
+      "delay": null,
+      "status": "official",
+      "failures": 0,
+      "retry_at": null,
+      "events": [
+        {
+          "value": "2026-12-08",
+          "end_date": "2026-12-09",
+          "scheduled_at": "2026-12-09T19:00:00Z",
+          "estimated": false,
+          "detail_url": "https://www.federalreserve.gov/newsevents/2026-december.htm"
+        },
+        {
+          "value": "2027-01-26",
+          "end_date": "2027-01-27",
+          "scheduled_at": "2027-01-27T19:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-03-16",
+          "end_date": "2027-03-17",
+          "scheduled_at": "2027-03-17T18:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-04-27",
+          "end_date": "2027-04-28",
+          "scheduled_at": "2027-04-28T18:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-06-08",
+          "end_date": "2027-06-09",
+          "scheduled_at": "2027-06-09T18:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-07-27",
+          "end_date": "2027-07-28",
+          "scheduled_at": "2027-07-28T18:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-09-14",
+          "end_date": "2027-09-15",
+          "scheduled_at": "2027-09-15T18:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-10-26",
+          "end_date": "2027-10-27",
+          "scheduled_at": "2027-10-27T18:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2027-11-16",
+          "end_date": "2027-11-17",
+          "scheduled_at": "2027-11-17T19:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        },
+        {
+          "value": "2028-01-25",
+          "end_date": "2028-01-26",
+          "scheduled_at": "2028-01-26T19:00:00Z",
+          "estimated": true,
+          "detail_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm"
+        }
+      ],
+      "end_date": "2026-12-09",
+      "estimated": false,
+      "detail_url": "https://www.federalreserve.gov/newsevents/2026-december.htm"
+    },
+    "nfp": {
+      "id": "nfp",
+      "name": "最新非农就业",
+      "value": 16.5,
+      "unit": "万人",
+      "period": "2026-10",
+      "source_name": "BLS · 就业形势",
+      "source_url": "https://www.bls.gov/news.release/empsit.nr0.htm",
+      "source_updated_at": null,
+      "published_at": "2026-11-06T13:30:00Z",
+      "fetched_at": "2026-12-04T07:07:34Z",
+      "checked_at": "2026-12-04T07:07:34Z",
+      "scheduled_at": null,
+      "delay": null,
+      "status": "official",
+      "failures": 0,
+      "retry_at": null,
+      "prior": 6.0,
+      "prior_period": "2026-09",
+      "prior_revised": true,
+      "detail_url": "https://www.bls.gov/news.release/empsit.t17.htm"
+    },
+    "nfp_next": {
+      "id": "nfp_next",
+      "name": "下次非农公布",
+      "value": "2026-11",
+      "unit": null,
+      "period": "2026-11",
+      "source_name": "BLS · 就业公布日历",
+      "source_url": "https://www.bls.gov/schedule/news_release/empsit.htm",
+      "source_updated_at": null,
+      "published_at": null,
+      "fetched_at": "2026-12-04T07:07:34Z",
+      "checked_at": "2026-12-04T07:07:34Z",
+      "scheduled_at": "2026-12-04T13:30:00Z",
+      "delay": null,
+      "status": "official",
+      "failures": 0,
+      "retry_at": null,
+      "events": [
+        {
+          "period": "2026-10",
+          "scheduled_at": "2026-11-06T13:30:00Z"
+        },
+        {
+          "period": "2026-11",
+          "scheduled_at": "2026-12-04T13:30:00Z"
+        },
+        {
+          "period": "2026-12",
+          "scheduled_at": "2027-01-08T13:30:00Z"
+        },
+        {
+          "period": "2027-01",
+          "scheduled_at": "2027-02-05T13:30:00Z"
+        },
+        {
+          "period": "2027-02",
+          "scheduled_at": "2027-03-05T13:30:00Z"
+        },
+        {
+          "period": "2027-03",
+          "scheduled_at": "2027-04-02T12:30:00Z"
+        },
+        {
+          "period": "2027-04",
+          "scheduled_at": "2027-05-07T12:30:00Z"
+        },
+        {
+          "period": "2027-05",
+          "scheduled_at": "2027-06-04T12:30:00Z"
+        },
+        {
+          "period": "2027-06",
+          "scheduled_at": "2027-07-02T12:30:00Z"
+        },
+        {
+          "period": "2027-07",
+          "scheduled_at": "2027-08-06T12:30:00Z"
+        },
+        {
+          "period": "2027-08",
+          "scheduled_at": "2027-09-03T12:30:00Z"
+        },
+        {
+          "period": "2027-09",
+          "scheduled_at": "2027-10-08T12:30:00Z"
+        },
+        {
+          "period": "2027-10",
+          "scheduled_at": "2027-11-05T12:30:00Z"
+        },
+        {
+          "period": "2027-11",
+          "scheduled_at": "2027-12-03T13:30:00Z"
+        }
+      ],
+      "waiting": false
+    },
+    "cpi": {
+      "id": "cpi",
+      "name": "最新消费者价格指数",
+      "value": null,
+      "unit": "%",
+      "period": "2026-10",
+      "source_name": "BLS · 消费者价格指数",
+      "source_url": "https://www.bls.gov/news.release/cpi.nr0.htm",
+      "source_updated_at": null,
+      "published_at": "2026-11-10T13:30:00Z",
+      "fetched_at": "2026-12-04T07:07:34Z",
+      "checked_at": "2026-12-04T07:07:34Z",
+      "scheduled_at": null,
+      "delay": null,
+      "status": "partial",
+      "failures": 0,
+      "retry_at": null,
+      "mom": 0.4,
+      "prior": 3.7,
+      "prior_mom": 0.6,
+      "prior_period": "2026-09",
+      "prior_archive": "https://www.bls.gov/news.release/archives/cpi_10142026.htm",
+      "archive_problem": false,
+      "period_archive": "https://www.bls.gov/news.release/archives/cpi_11102026.htm",
+      "note": "BLS 未公布本期整体 CPI 同比"
+    },
+    "cpi_next": {
+      "id": "cpi_next",
+      "name": "下次 CPI 公布",
+      "value": "2026-11",
+      "unit": null,
+      "period": "2026-11",
+      "source_name": "BLS · CPI 公布日历",
+      "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+      "source_updated_at": null,
+      "published_at": null,
+      "fetched_at": "2026-12-04T07:07:34Z",
+      "checked_at": "2026-12-04T07:07:34Z",
+      "scheduled_at": "2026-12-10T13:30:00Z",
+      "delay": null,
+      "status": "official",
+      "failures": 0,
+      "retry_at": null,
+      "events": [
+        {
+          "period": "2026-10",
+          "scheduled_at": "2026-11-10T13:30:00Z"
+        },
+        {
+          "period": "2026-11",
+          "scheduled_at": "2026-12-10T13:30:00Z"
+        },
+        {
+          "period": "2026-12",
+          "scheduled_at": "2027-01-13T13:30:00Z"
+        },
+        {
+          "period": "2027-01",
+          "scheduled_at": "2027-02-11T13:30:00Z"
+        },
+        {
+          "period": "2027-02",
+          "scheduled_at": "2027-03-10T13:30:00Z"
+        },
+        {
+          "period": "2027-03",
+          "scheduled_at": "2027-04-13T12:30:00Z"
+        },
+        {
+          "period": "2027-04",
+          "scheduled_at": "2027-05-12T12:30:00Z"
+        },
+        {
+          "period": "2027-05",
+          "scheduled_at": "2027-06-10T12:30:00Z"
+        },
+        {
+          "period": "2027-06",
+          "scheduled_at": "2027-07-14T12:30:00Z"
+        },
+        {
+          "period": "2027-07",
+          "scheduled_at": "2027-08-11T12:30:00Z"
+        },
+        {
+          "period": "2027-08",
+          "scheduled_at": "2027-09-14T12:30:00Z"
+        },
+        {
+          "period": "2027-09",
+          "scheduled_at": "2027-10-14T12:30:00Z"
+        },
+        {
+          "period": "2027-10",
+          "scheduled_at": "2027-11-10T13:30:00Z"
+        },
+        {
+          "period": "2027-11",
+          "scheduled_at": "2027-12-10T13:30:00Z"
+        }
+      ],
+      "waiting": false
+    }
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据来源与运行成本 · 贵金属与美国宏观经济监测</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner frame">
+      <div class="identity">
+        <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div><h1>数据来源与运行成本</h1><p>DATA SOURCES &amp; OPERATING COSTS</p></div>
+      </div>
+    </div>
+  </header>
+  <main class="frame source-sheet">
+    <p><a href="index.html">← 返回监测总览</a></p>
+    <h2>十项核心指标</h2>
+    <p>所有已接入数据源均可免注册访问。公开部署使用 GitHub Free 公开仓库、标准 Actions 和默认 Pages 域名，业主需要一个免费 GitHub 账户。表中检查频率为生产配置目标，实际受运行队列与源站可用性影响。</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="指标数据来源表">
+      <table>
+        <thead><tr><th scope="col">指标</th><th scope="col">实际来源 / 原始链接</th><th scope="col">获取方式</th><th scope="col">源更新频率</th><th scope="col">系统检查频率</th><th scope="col">延迟 / 使用限制</th><th scope="col">账户 / 成本</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">国际现货黄金</th><td><a href="https://api.gold-api.com/price/XAU">Gold API XAU</a>、<a href="https://xaus.com/api/v1/spot?compact=1">XAUS 备用</a></td><td>HTTPS JSON</td><td>主源约 30 秒，备用约 1 分钟</td><td>约 10 分钟</td><td>供应商延迟未公布。主源免密钥、无固定价端点配额，受合理使用约束。缺同源前收，涨跌留空。备用与主源并非独立上游。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">国际现货白银</th><td><a href="https://api.gold-api.com/price/XAG">Gold API XAG</a></td><td>HTTPS JSON</td><td>约 30 秒</td><td>约 10 分钟</td><td>供应商延迟未公布。免密钥、无固定价端点配额，受合理使用约束。缺同源前收，涨跌留空。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">中国现货黄金</th><td><a href="https://www.sge.com.cn/sjzx/quotation_daily_new">上金所 Au99.99 官方查阅</a></td><td>官方原页链接</td><td>日表按交易日，另有官方延时行情</td><td>—</td><td>免费自动展示权限未确认，报价留空。<a href="https://www.sge.com.cn/sjzx/rzxxs/5147591">授权说明</a></td><td>查阅免注册 / 本站 ¥0</td></tr>
+          <tr><th scope="row">中国现货白银</th><td><a href="https://www.sge.com.cn/sjzx/quotation_daily_new">上金所 Ag99.99 官方查阅</a></td><td>官方原页链接</td><td>日表按交易日，可能无成交</td><td>—</td><td>免费自动展示权限未确认，最近有效价亦留空。<a href="https://www.sge.com.cn/sjzx/rzxxs/1000000010">数据产品说明</a></td><td>查阅免注册 / 本站 ¥0</td></tr>
+          <tr><th scope="row">联邦基金目标区间</th><td><a href="https://www.federalreserve.gov/feeds/press_monetary.xml">美联储货币政策公告</a>、<a href="https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU">FRED 目标利率上下限</a></td><td>RSS、实施公告 HTML、CSV</td><td>决议时 / FRED 日频</td><td>约 1 小时，决议窗口约 5–10 分钟</td><td>FRED 同步可能滞后。公开下载未公布固定配额。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">下次 FOMC</th><td><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm">美联储 FOMC 日历</a>、<a href="https://www.federalreserve.gov/newsevents/calendar.htm">美联储月度日历</a></td><td>HTTPS HTML</td><td>官方发布或修订时</td><td>约 2 小时</td><td>月历尚未确认时，<a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20130313a.htm">常规时间</a>标为预计。公开网页未公布固定配额。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">最新非农</th><td><a href="https://www.bls.gov/news.release/empsit.nr0.htm">BLS 就业新闻稿</a>、<a href="https://www.bls.gov/news.release/empsit.t17.htm">表 B-1</a></td><td>HTTPS HTML，季调后总非农</td><td>按月发布，前期可修订</td><td>约 1 小时，发布窗口约 5–10 分钟</td><td>搭配表格同步后才发布新值。公开网页无固定公告配额。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">下次非农公布</th><td><a href="https://www.bls.gov/schedule/news_release/empsit.htm">BLS 就业发布日历</a></td><td>HTTPS HTML，独立读取参考月</td><td>官方发布或修订时</td><td>约 2 小时</td><td>逾时保留应公布期，等待实际新闻稿。公开网页无固定公告配额。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">最新整体 CPI</th><td><a href="https://www.bls.gov/news.release/cpi.nr0.htm">BLS CPI 新闻稿及表 A</a>、<a href="https://www.bls.gov/bls/news-release/cpi.htm">BLS CPI 历史档案</a></td><td>HTTPS HTML，同比未季调、环比季调</td><td>按月发布</td><td>约 1 小时，发布窗口约 5–10 分钟</td><td>官方缺报时原样留空。公开网页无固定公告配额。</td><td>免注册 / ¥0</td></tr>
+          <tr><th scope="row">下次 CPI 公布</th><td><a href="https://www.bls.gov/schedule/news_release/cpi.htm">BLS CPI 发布日历</a></td><td>HTTPS HTML，独立读取参考月</td><td>官方发布或修订时</td><td>约 2 小时</td><td>逾时保留应公布期，等待实际新闻稿。公开网页无固定公告配额。</td><td>免注册 / ¥0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>运行与配额</h2>
+    <ul>
+      <li>Python 标准库负责采集、解析及缓存。网页每 60 秒读取静态快照，刷新按钮也只读取快照。两者均以免费开源工具运行。</li>
+      <li>生产自动任务以 GitHub Free 公开仓库为前提，使用免费标准运行器。网站使用默认 Pages 子域名，无购买域名、数据库或托管的环节。Pages 的网站上限为 1 GB、带宽软上限为每月 100 GB。本终端的一份完整网页资源不到 100 KB。<a href="https://docs.github.com/en/actions/concepts/billing-and-usage">Actions 用量</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits">Pages 限制</a></li>
+      <li>GitHub 定时任务可能排队或被丢弃，公开仓库超过 60 天无活动时可能禁用定时任务。调度器每个 UTC 日最多提交一次恢复快照。停跑后，仓库所有者可在 Actions 页重新启用。<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule">GitHub 定时工作流</a></li>
+      <li>源站限制时保留最近经验证的值和原始时间，并按返回的限流信息退避。国际现货源缺少权威节假日日历，周末休市按常规美东交易时段判定，其他长时间不更新显示“可能过期”。<a href="https://gold-api.com/faqs">Gold API FAQ</a> · <a href="https://gold-api.com/terms">使用条款</a> · <a href="https://www.bls.gov/opub/copyright-information.htm">BLS 版权说明</a></li>
+    </ul>
+  </main>
+</body>
+</html>

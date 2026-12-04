@@ -1,0 +1,58 @@
+# 贵金属与美国宏观经济监测
+
+看板覆盖四项贵金属现货、两项美联储政策和四项美国宏观指标。使用 Python 3.10+ 标准库进行采集，HTML、CSS 与 JavaScript 展示结果。数据获取在后端进行。网页每分钟读一次同源快照，手动刷新也只读快照。
+
+## 本地启动
+
+适用于有 IANA 时区数据库的 Linux、macOS 和 WSL。首次联网运行采集器，然后在另一个终端启动静态服务。
+
+```bash
+python3 -m monitor.collector --watch
+```
+
+```bash
+python3 -m http.server 3000 --bind 127.0.0.1 --directory site
+```
+
+打开 [本地看板](http://127.0.0.1:3000/)。源码包附有一份真实初始快照，首次联网检查失败时仍可打开网页查看。单次刷新使用 `python3 -m monitor.collector`。默认快照是 `site/data/snapshot.json`，命令行 `--snapshot` 或进程环境变量 `MONITOR_SNAPSHOT` 可指定采集输出。站点仍固定读取自己目录中的 `data/snapshot.json`。本机使用一个采集进程。
+
+## GitHub Free 部署
+
+使用个人 **GitHub Free 公开仓库**、标准 `ubuntu-latest` 运行器及 GitHub Pages 默认域名。采集在 GitHub Actions 内运行，关掉网页或本地电脑后仍按计划触发。
+
+1. 创建独立的空公开仓库，并让用于推送的账号或 GitHub App 获得该仓库写权限。解压源码后将项目内容提交到其 `main` 分支，包括隐藏的 `.github/`。
+2. 仓库中打开 **Settings → Pages**，将 Source 设为 **GitHub Actions**。组织级策略如限制工作流或 Pages，需由所有者放行。
+3. 在 **Actions → Collect and publish monitor** 中运行一次 **Run workflow**。等待采集、部署两项任务完成，从部署结果打开站点并访问 `data/snapshot.json` 验证快照。
+4. 核对下一次计划运行及新快照。若 GitHub 因仓库长期不活跃而停掉定时工作流，仓库所有者可在 Actions 中重新启用。
+
+已有仓库和权限时，可在解压后的项目目录以普通 Git 推送。以下命令针对新建的空仓库。
+
+```bash
+git init -b main
+git add .
+git commit -m "Build precious metals and US macro monitor"
+git remote add origin https://github.com/OWNER/REPOSITORY.git
+git push -u origin main
+```
+
+工作流只在公开仓库的 `main` 运行。默认每 10 分钟触发，工作日美东常见发布窗口加密，源站另有独立节流与退避。发布站点的上一份快照供下次采集恢复。默认分支每个 UTC 日最多保存一份恢复快照。GitHub 自动令牌仅在 Actions 内使用，数据源无需密钥。GitHub 时钟调度可能延迟或跳过，公开仓库 60 天无活动时可能禁用定时任务。项目使用的 Actions 运行器、存储设计和 Pages 域名可在 GitHub Free 下运行，站点无需域名购买、付费数据库、付费 API、信用卡或试用套餐。 [Actions 计费](https://docs.github.com/en/actions/concepts/billing-and-usage) · [GitHub 定时机制](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) · [Pages 限额](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+## 指标来源及限制
+
+完整的十项逐项清单在网页底部的「数据来源与运行成本」中，也可运行后直接打开 `sources.html`。
+
+- **XAU/USD 与 XAG/USD** 采用 Gold API 免费价端点。供应商大约每 30 秒刷新一次，实际源端延迟没有明确保证。页面展示供应商最后一次获取报价的时间。XAU 的 XAUS 备用链路与主源并非独立上游。现货价端点没有明确的前一交易日收盘价，涨跌额与幅度保持为空。国际现货的正常周末闭市按纽约时区判定，节假日和日内维护的完整交易日历不可用，异常长的停更会显示可能过期。 [Gold API 文档](https://gold-api.com/docs) · [Gold API 时间口径](https://gold-api.com/faqs) · [XAUS 方法](https://xaus.com/about/)
+- **Au99.99 与 Ag99.99** 保留与上金所官方页面的对应关系。交易所明确要求行情传播得到授权。核查到的免费渠道未能同时满足精确合约、时间口径和可自动展示的授权标准。卡片显示暂无有效报价，未启用自动采集。 [上金所官方行情](https://www.sge.com.cn/sjzx/quotation_daily_new) · [行情传播授权说明](https://www.sge.com.cn/sjzx/rzxxs/5147591)
+- **目标利率与下次 FOMC** 以美联储实施公告、会议日历和 FRED 目标上下限序列交叉核验。当前目标区间是政策利率口径。决议钟点由官方月历确认，未发布时使用美联储公布的常规发布时间并标为预计。 [美联储货币政策 RSS](https://www.federalreserve.gov/feeds/press_monetary.xml) · [FRED 原始 CSV](https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARL,DFEDTARU) · [会议日历](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)
+- **非农就业与 CPI** 采用 BLS 最新新闻稿和正式表格。非农以季调后总非农月变化换算为万人。整体 CPI 同比使用未季调口径，环比使用季调口径。上一期同比从 BLS 对应月份的档案查阅。2026 年 10 月新闻稿明确说明 2025 年同期价格数据缺失，导致本期整体 CPI 同比缺报，页面仍显示可用的环比及上期数据。下次公布时间直接解析对应项目日历的参考月、日期和美东时刻。 [就业新闻稿](https://www.bls.gov/news.release/empsit.nr0.htm) · [就业表 B-1](https://www.bls.gov/news.release/empsit.t17.htm) · [CPI 新闻稿](https://www.bls.gov/news.release/cpi.nr0.htm) · [就业日历](https://www.bls.gov/schedule/news_release/empsit.htm) · [CPI 日历](https://www.bls.gov/schedule/news_release/cpi.htm)
+
+网页使用 `Asia/Shanghai` 和 `America/New_York` 转换时区。快照独立保存 `source_updated_at`（官方或供应商提供的更新时间）、`published_at`（正式公布时刻）、`fetched_at`（成功获取时间）、`checked_at`（最近尝试时间）、`scheduled_at`（计划公布时刻）。源更新时间缺失时保留空值。成功检查但数据未更新时，原始时间不变。失败时原子保留有效缓存，并给出错误状态和退避后的重试时间。遇到访问限制时按源站限制退避。
+
+## 验收
+
+```bash
+python3 -m unittest discover -s tests -v
+node --check site/app.js   # 可选，只检查 JS 语法
+```
+
+已通过真实源端点检查、10 卡片快照、美国夏令时与冬令时、跨年日历、源回退与 429 保留缓存、正常周末自动状态、CPI 缺报以及 Chromium 桌面／移动端显示检查。浏览器检查覆盖手动读取缓存、快照读取失败保留最近成功页面、逾时继续显示待公布和十项来源清单。GitHub 生产运行需在已授权仓库完成首次实际部署和下一次定时触发验收。
