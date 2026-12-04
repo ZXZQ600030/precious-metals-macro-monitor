@@ -26,8 +26,8 @@ SOURCES = {
     "cpi_next": ("下次 CPI 公布", "BLS · CPI 公布日历", bls.SCHEDULES["cpi"], None),
 }
 GROUPS = {
-    "xau": 9, "xag": 9, "rate": 55, "fomc": 115, "nfp": 55, "nfp_next": 115,
-    "cpi": 55, "cpi_next": 115,
+    "xau": 9, "xag": 9, "rate": 55, "fomc": 55, "nfp": 55, "nfp_next": 55,
+    "cpi": 55, "cpi_next": 55,
 }
 SOURCE_ERRORS = (OSError, ValueError, KeyError, TypeError, StopIteration, IndexError, AttributeError, OverflowError)
 
